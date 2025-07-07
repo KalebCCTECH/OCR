@@ -14,6 +14,7 @@ import { fileURLToPath } from 'url';
 import { getRelevantCharacterSet } from './ocr_integration_example.mjs';
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
+import helmet from 'helmet';
 dotenv.config();
 
 const app = express();
