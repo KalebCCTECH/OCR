@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Download, Trash2, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { OCRSettings } from '../types/ocr';
 import { OCRMRZResult } from '../hooks/useOCR';
+import { apiService } from '../services/apiService';
 
 interface ResultsPanelProps {
   results: OCRMRZResult[];
@@ -168,7 +169,78 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     </div>
                   )}
                 </div>
+                {/* Raw Text */}
+                <div>
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-700">Raw Text</span>
+                  </div>
+                  <pre className="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed border border-gray-200 rounded p-2 bg-white">
+                    {result.rawText || 'No raw text detected'}
+                  </pre>
+                </div>
+                {/* AI Text */}
+                <div>
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-700">AI Text</span>
+                  </div>
+                  <pre className="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed border border-gray-200 rounded p-2 bg-white">
+                    {result.aiText || 'No AI text detected'}
+                  </pre>
+                </div>
+                {/* Logs */}
+                <div>
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-700">Logs</span>
+                  </div>
+                  <pre className="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed border border-gray-200 rounded p-2 bg-white">
+                    {result.logs || 'No logs available'}
+                  </pre>
+                </div>
+                {/* Confidence */}
+                <div>
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-700">Confidence</span>
+                  </div>
+                  <span className="text-xs text-gray-700">
+                    {result.confidence ? `${result.confidence.toFixed(2)}%` : 'No confidence data'}
+                  </span>
+                </div>
+                {/* Used Character Set */}
+                <div>
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-700">Used Character Set</span>
+                  </div>
+                  <span className="text-xs text-gray-700">
+                    {result.usedCharSet || 'No character set used'}
+                  </span>
+                </div>
               </div>
+            </div>
+
+            <div className="mt-4">
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const correction = (form.elements.namedItem('correction') as HTMLInputElement).value;
+                if (!correction) return;
+                await apiService.sendFeedback({ text: result.rawText || result.ocr_full, correction });
+                form.reset();
+                setCopiedId(result.id + '-feedback');
+                setTimeout(() => setCopiedId(null), 2000);
+              }} className="flex items-center space-x-2">
+                <input
+                  type="text"
+                  name="correction"
+                  placeholder="Suggest a correction..."
+                  className="flex-1 px-2 py-1 border border-gray-300 rounded text-xs"
+                />
+                <button type="submit" className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors">
+                  Submit Feedback
+                </button>
+                {copiedId === result.id + '-feedback' && (
+                  <span className="text-green-600 text-xs ml-2">Thank you for your feedback!</span>
+                )}
+              </form>
             </div>
           </div>
         ))}

@@ -133,6 +133,24 @@ class APIService {
       };
     }
   }
+
+  async sendFeedback(feedback: { text: string, correction: string }): Promise<APIResponse> {
+    try {
+      const response = await fetch(`${this.baseUrl}/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(feedback),
+      });
+      return await response.json();
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
+  }
 }
 
 export const apiService = new APIService();

@@ -16,6 +16,12 @@ export interface OCRMRZResult {
   error?: string;
   upscaleWarning?: string;
   crop_error?: string;
+  rawText?: string;
+  aiText?: string;
+  logs?: string;
+  usedCharSet?: string;
+  confidence?: number;
+  detectedLang?: string;
 }
 
 export const useOCR = () => {
@@ -51,6 +57,12 @@ export const useOCR = () => {
           fileSize: file.size,
           language: settings.language,
           timestamp: new Date(),
+          rawText: response.text,
+          aiText: response.text,
+          logs: '',
+          usedCharSet: '',
+          confidence: 100,
+          detectedLang: settings.language,
         };
         setResults(prev => [result, ...prev]);
         setProgress({ status: 'Completed', progress: 100 });
@@ -75,6 +87,12 @@ export const useOCR = () => {
         error: response.error,
         upscaleWarning: response.upscaleWarning,
         crop_error: response.crop_error,
+        rawText: response.ocr_full,
+        aiText: response.ocr_full,
+        logs: '',
+        usedCharSet: '',
+        confidence: 100,
+        detectedLang: settings.language,
       };
       setResults(prev => [result, ...prev]);
       setProgress({ status: 'Completed', progress: 100 });
@@ -144,6 +162,11 @@ export const useOCR = () => {
         error: r.error,
         upscaleWarning: r.upscaleWarning,
         crop_error: r.crop_error,
+        rawText: r.ocr_full || '',
+        aiText: r.ocr_full || '',
+        logs: r.logs || '',
+        usedCharSet: r.usedCharSet || '',
+        confidence: r.confidence || 100,
       }));
       setResults(prev => [...mapped, ...prev]);
       setProgress({ status: 'Completed', progress: 100 });

@@ -337,5 +337,13 @@ app.post('/api/image-ocr', upload.single('file'), async (req, res) => {
   }
 });
 
+app.post('/api/feedback', async (req, res) => {
+  const { text, correction } = req.body;
+  if (!text || !correction) return res.status(400).json({ error: 'No text or correction provided' });
+  // Log the feedback for future improvement
+  console.log('Feedback received:', { text, correction });
+  res.json({ status: 'success', message: 'Feedback logged successfully' });
+});
+
 const PORT = 3001;
 app.listen(PORT, () => console.log(`OCR/MRZ microservice running on port ${PORT}`)); 
