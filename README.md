@@ -2,6 +2,40 @@
 
 A universal OCR API for images, PDFs, forms, passports, IDs, and more. Ready for integration with mobile/web/IoT apps.
 
+# Enhanced OCR Pipeline (Python)
+
+This project now includes an advanced OCR pipeline in Python, featuring:
+- Image preprocessing (denoising, contrast, binarization, deskewing)
+- Local and cloud-based OCR (Tesseract, Google Cloud Vision)
+- Post-processing (Levenshtein correction, spaCy context analysis)
+- Real-time cross-referencing with dictionaries
+- Multithreading for speed
+- User feedback loop for iterative improvement
+
+## Dependencies
+- Python 3.8+
+- opencv-python
+- pillow
+- numpy
+- pytesseract
+- python-Levenshtein
+- spacy
+- google-cloud-vision
+
+Install with:
+```bash
+pip install opencv-python pillow numpy pytesseract python-Levenshtein spacy google-cloud-vision
+python -m spacy download en_core_web_sm
+```
+
+## Usage
+Place images to be processed in the `uploads/` directory. Run the pipeline with:
+```bash
+python server/ocr_pipeline.py --image uploads/your_image.png --dictionary server/wordlist.txt
+```
+
+See `server/ocr_pipeline.py` for more options and details.
+
 ---
 
 ## **Endpoints**
